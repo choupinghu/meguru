@@ -547,16 +547,25 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     // wholly on screen -- otherwise the page would twitch on every press --
     // and it glides alongside the map's own zoom. A card taller than the
     // screen is brought to its top rather than centred.
+    //
+    // On a phone it always goes to the top of the screen (owner, 2026-12-02):
+    // the card there is the map, the band and its buttons, with an opened charm
+    // below them, so its top edge is where reading starts. 10px clear of the
+    // edge, where the page's own scroll-snap leaves it, and not at all if it is
+    // already there.
     const card = btn?.closest<HTMLElement>(".mapcard");
     if (card) {
       const rect = card.getBoundingClientRect();
       const vh = window.innerHeight;
-      if (rect.top < 0 || rect.bottom > vh) {
+      const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        const TOP = 10;
+        if (Math.abs(rect.top - TOP) > 2) {
+          window.scrollTo({ top: window.scrollY + rect.top - TOP, behavior });
+        }
+      } else if (rect.top < 0 || rect.bottom > vh) {
         const offset = Math.max(0, (vh - rect.height) / 2);
-        window.scrollTo({
-          top: window.scrollY + rect.top - offset,
-          behavior: reduceMotion ? "auto" : "smooth",
-        });
+        window.scrollTo({ top: window.scrollY + rect.top - offset, behavior });
       }
     }
 
