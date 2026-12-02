@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import CharmThumb from "./CharmThumb";
+import Omikuji from "./Omikuji";
 import type { CharmView, DesignView } from "@/lib/charms";
 import { charmColor, locationLabel, motifLabel, toCharmView } from "@/lib/charms";
 import { PREFECTURES } from "@/lib/prefectures";
@@ -29,13 +30,17 @@ export type PanelView =
     }
   | { kind: "region"; region: RegionKey; charms: DesignView[]; reached: number[] }
   | { kind: "prefecture"; region: RegionKey; code: number; charms: DesignView[] }
-  | { kind: "charm"; design: DesignView; region: RegionKey | null };
+  | { kind: "charm"; design: DesignView; region: RegionKey | null }
+  /** Discover on a desktop: an omikuji drawn in the panel. */
+  | { kind: "omikuji"; design: DesignView; fortune: number; draw: number };
 
 interface MapPanelProps {
   view: PanelView;
   onSelectRegion: (region: RegionKey) => void;
   onSelectPrefecture: (code: number) => void;
   onSelectCharm: (design: DesignView) => void;
+  onOmikujiGo: (design: DesignView) => void;
+  onOmikujiAgain: () => void;
 }
 
 /** aria-live="polite" so screen readers announce the panel's new contents
@@ -45,10 +50,21 @@ export default function MapPanel({
   onSelectRegion,
   onSelectPrefecture,
   onSelectCharm,
+  onOmikujiGo,
+  onOmikujiAgain,
 }: MapPanelProps) {
   return (
     <aside className="panel" aria-live="polite">
-      {view.kind === "overview" ? (
+      {view.kind === "omikuji" ? (
+        <Omikuji
+          key={view.draw}
+          design={view.design}
+          fortune={view.fortune}
+          shaken={view.draw > 1}
+          onGo={() => onOmikujiGo(view.design)}
+          onAgain={onOmikujiAgain}
+        />
+      ) : view.kind === "overview" ? (
         <OverviewPanel view={view} onSelectRegion={onSelectRegion} />
       ) : view.kind === "region" ? (
         <RegionPanel view={view} onSelectPrefecture={onSelectPrefecture} />

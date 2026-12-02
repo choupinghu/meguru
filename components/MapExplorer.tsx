@@ -6,6 +6,7 @@ import type { DesignView } from "@/lib/charms";
 import { hasPhoto } from "@/lib/charms";
 import CharmRail from "./CharmRail";
 import CharmStrip from "./CharmStrip";
+import { FORTUNES, OmikujiBox, stickNumber } from "./Omikuji";
 import { REGIONS, REGION_LIST, regionForCode, type RegionKey } from "@/lib/regions";
 import { PREFECTURES } from "@/lib/prefectures";
 import { PREFECTURE_BOUNDS, REGION_BOUNDS, type Bounds } from "@/lib/map-bounds";
@@ -192,6 +193,15 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
   // Cleared by every *other* interaction (a prefecture/region click, the
   // legend's All Japan chip, a panel's back control) so navigating away from
   // a discovered charm falls straight back through the normal panel states.
+  // Discover on a desktop draws an omikuji in the panel (owner, 2026-12-02): a
+  // box is shaken, a slip comes out with a fortune and the charm, and "Go
+  // there" flies the map to it. Cleared by every other interaction, like
+  // discoveredCharm. `draw` re-keys it so "Draw again" replays the shake.
+  const [omikuji, setOmikuji] = useState<{
+    design: DesignView;
+    fortune: number;
+    draw: number;
+  } | null>(null);
   const [discoveredCharm, setDiscoveredCharm] = useState<{
     design: DesignView;
     region: RegionKey | null;
@@ -381,6 +391,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       const el = e.target.closest(".prefecture");
       if (!el) {
         setDiscoveredCharm(null);
+        setOmikuji(null);
         setBandFocusId(null);
         bumpEntry();
         setState(zoomOutOneLevel);
@@ -389,6 +400,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       const code = Number(el.getAttribute("data-code"));
       if (!Number.isFinite(code)) {
         setDiscoveredCharm(null);
+        setOmikuji(null);
         setBandFocusId(null);
         bumpEntry();
         setState(zoomOutOneLevel);
@@ -396,6 +408,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       }
       const hasCharms = el.classList.contains("has");
       setDiscoveredCharm(null);
+      setOmikuji(null);
       setBandFocusId(null);
       bumpEntry();
       setState((prev) => clickPrefecture(prev, code, hasCharms));
@@ -412,6 +425,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       if (!Number.isFinite(code)) return;
       e.preventDefault();
       setDiscoveredCharm(null);
+      setOmikuji(null);
       setBandFocusId(null);
       bumpEntry();
       setState((prev) => clickPrefecture(prev, code, true));
@@ -436,6 +450,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
   // Region chips jump straight to that region from any level.
   const selectRegion = useCallback((region: RegionKey) => {
     setDiscoveredCharm(null);
+    setOmikuji(null);
     setBandFocusId(null);
     bumpEntry();
     setState({ level: "region", regionKey: region });
@@ -449,6 +464,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       const region = regionForCode(code);
       if (!region) return;
       setDiscoveredCharm(null);
+      setOmikuji(null);
       setBandFocusId(null);
       bumpEntry();
       setState({ level: "prefecture", regionKey: region, code });
@@ -458,6 +474,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
 
   const resetToOverview = useCallback(() => {
     setDiscoveredCharm(null);
+    setOmikuji(null);
     setBandFocusId(null);
     bumpEntry();
     setState({ level: "japan" });
@@ -467,6 +484,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
   // outside the focused prefecture (requirement 8).
   const backToRegion = useCallback(() => {
     setDiscoveredCharm(null);
+    setOmikuji(null);
     setBandFocusId(null);
     bumpEntry();
     setState(zoomOutOneLevel);
@@ -488,6 +506,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     const region = design.prefectureCode != null ? regionForCode(design.prefectureCode) : null;
     if (design.prefectureCode == null || !region) return;
     setDiscoveredCharm(null);
+    setOmikuji(null);
     setBandFocusId(design.id);
     setState({ level: "prefecture", regionKey: region, code: design.prefectureCode });
   }, []);
@@ -506,7 +525,9 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     }
   }, [state.level]);
 
-  const handleDiscover = useCallback(() => {
+  // Discover, in two steps either side of the omikuji: draw a charm, then go
+  // to it once the visitor has seen what they drew.
+  const pickCharm = useCallback((): DesignView | null => {
     // The pool is the owned designs, placeless included (D1) -- `charms` is
     // already exactly that (app/page.tsx hands MapExplorer the items.length > 0
     // filter, never the documented-only designs) -- narrowed to those that can
@@ -517,7 +538,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     // the button can never become a no-op.
     const withPhoto = charms.filter(hasPhoto);
     const pool = withPhoto.length > 0 ? withPhoto : charms;
-    if (pool.length === 0) return;
+    if (pool.length === 0) return null;
 
     // No-repeat window (D2): exclude the most recent WINDOW picks. The
     // `Math.max(0, …)` guard matters for a tiny collection -- with one charm
@@ -534,6 +555,10 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     // so there's nothing for hydration to disagree about.
     const design = candidates[Math.floor(Math.random() * candidates.length)];
     recentPicks.current = [design.id, ...recentPicks.current].slice(0, WINDOW);
+    return design;
+  }, [charms]);
+
+  const goToCharm = useCallback((design: DesignView) => {
 
     const region = design.prefectureCode != null ? regionForCode(design.prefectureCode) : null;
     const reduceMotion = prefersReducedMotion();
@@ -603,12 +628,61 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
         discoverTimeout.current = null;
       }, DISCOVER_PRESS_MS);
     }
-  }, [charms]);
+  }, []);
+
+  const handleDiscover = useCallback(() => {
+    const design = pickCharm();
+    if (!design) return;
+    setOmikuji((prev) => ({
+      design,
+      fortune: Math.floor(Math.random() * FORTUNES.length),
+      draw: (prev?.draw ?? 0) + 1,
+    }));
+  }, [pickCharm]);
+
+  // The phone's Discover: a little omikuji box in the corner of the screen
+  // (owner, 2026-12-02). No slip to read -- it shakes, a stick pops up, and the
+  // map goes straight to the charm with its card open.
+  const miniRef = useRef<HTMLButtonElement>(null);
+  const miniTimeout = useRef<number | null>(null);
+  // The little slip that comes up out of the phone's box after a draw: its
+  // number and its fortune, as on the real thing (owner, 2026-12-02).
+  const [miniSlip, setMiniSlip] = useState<{ number: string; fortune: number } | null>(null);
+  const handleMiniDiscover = useCallback(() => {
+    const design = pickCharm();
+    if (!design) return;
+    if (miniTimeout.current != null) window.clearTimeout(miniTimeout.current);
+    const slip = {
+      number: stickNumber(design),
+      fortune: Math.floor(Math.random() * FORTUNES.length),
+    };
+    if (prefersReducedMotion()) {
+      setMiniSlip(slip);
+      goToCharm(design);
+      return;
+    }
+    setMiniSlip(null);
+    // The stick stays out after a draw, like a real one left standing in the
+    // box, until the next tap pulls it back in and shakes again.
+    const btn = miniRef.current;
+    btn?.classList.remove("is-shaking", "is-drawn");
+    void btn?.offsetWidth; // restart the shake on a quick second tap
+    btn?.classList.add("is-shaking");
+    miniTimeout.current = window.setTimeout(() => {
+      miniTimeout.current = null;
+      btn?.classList.replace("is-shaking", "is-drawn");
+      setMiniSlip(slip);
+      goToCharm(design);
+    }, 750);
+  }, [pickCharm, goToCharm]);
 
   const panelView: PanelView = useMemo(() => {
     // A Discover pick overrides whatever level the map itself is at -- it's
     // reset to null by every other interaction (see setDiscoveredCharm(null)
     // above), so this only ever wins right after a Discover click.
+    if (omikuji) {
+      return { kind: "omikuji", ...omikuji };
+    }
     if (discoveredCharm) {
       return { kind: "charm", design: discoveredCharm.design, region: discoveredCharm.region };
     }
@@ -634,7 +708,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
       prefecturesReached: reachedCodes.length,
       regionCounts,
     };
-  }, [discoveredCharm, state, byCode, reachedCodes.length, regionCounts, totalCharms]);
+  }, [omikuji, discoveredCharm, state, byCode, reachedCodes.length, regionCounts, totalCharms]);
 
   const hint =
     state.level === "prefecture"
@@ -732,16 +806,37 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
             </span>
           </nav>
           <div className="mapstage">
-            <JapanMapSvg ref={svgRef}>
-              {selOutline ? (
-                <g
-                  className="sel-outline"
-                  transform={selOutline.transform}
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: selOutline.html }}
-                />
-              ) : null}
-            </JapanMapSvg>
+            {/* The map, in a frame of its own so the phone's omikuji can sit
+                in its bottom-right corner. */}
+            <div className="mapframe">
+              <JapanMapSvg ref={svgRef}>
+                {selOutline ? (
+                  <g
+                    className="sel-outline"
+                    transform={selOutline.transform}
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={{ __html: selOutline.html }}
+                  />
+                ) : null}
+              </JapanMapSvg>
+              {/* Phone only (see .omikuji-mini): Discover as a small omikuji
+                  box in the map's corner. */}
+              <button
+                type="button"
+                className="omikuji-mini"
+                ref={miniRef}
+                onClick={handleMiniDiscover}
+                aria-label="Discover a charm"
+              >
+                <OmikujiBox />
+                {miniSlip ? (
+                  <span className="omikuji-mini-slip" key={`${miniSlip.number}${miniSlip.fortune}`}>
+                    <b>{FORTUNES[miniSlip.fortune].ja}</b>
+                    <span>第{miniSlip.number}番</span>
+                  </span>
+                ) : null}
+              </button>
+            </div>
             {/* Phone-only, see `.strip` in globals.css. It lives inside the
                 stage rather than after it so it can be pinned to the map's own
                 bottom edge -- overlaying the map costs no vertical space, which
@@ -826,6 +921,11 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
           onSelectRegion={selectRegion}
           onSelectPrefecture={selectPrefecture}
           onSelectCharm={selectCharm}
+          onOmikujiGo={(design) => {
+            setOmikuji(null);
+            goToCharm(design);
+          }}
+          onOmikujiAgain={handleDiscover}
         />
       </div>
     </section>

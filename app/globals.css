@@ -390,6 +390,9 @@ body {
 .mapstage {
   position: relative;
 }
+.mapframe {
+  position: relative;
+}
 #jpmap {
   width: 100%;
   /* The viewBox is square, so height always equals width -- left to fill its
@@ -593,6 +596,233 @@ body {
   font-family: var(--font-display);
   font-size: 12px;
 }
+/* Discover's omikuji (see Omikuji.tsx). On a desktop it fills the panel: the
+   box waits, rattles under the pointer, shakes up and down when clicked until
+   a stick rises out of its top, then the slip opens. On a phone it is a small
+   box in the corner of the screen (.omikuji-mini). */
+.omikuji {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.omikuji-draw {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.omikuji-draw .omikuji-model {
+  width: 150px;
+}
+.omikuji-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+/* the box */
+.omikuji-model {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 22%, transparent));
+}
+.kuji-face-l {
+  fill: color-mix(in srgb, var(--vermilion) 78%, var(--ink));
+}
+.kuji-face-c {
+  fill: var(--vermilion);
+}
+.kuji-face-r {
+  fill: color-mix(in srgb, var(--vermilion) 86%, var(--surface));
+}
+.kuji-top {
+  fill: color-mix(in srgb, var(--vermilion) 70%, var(--surface));
+}
+.kuji-band {
+  fill: color-mix(in srgb, var(--gold) 80%, var(--ink));
+}
+.kuji-hole {
+  fill: var(--ink);
+}
+.kuji-label {
+  fill: var(--surface-2);
+}
+.kuji-label-text {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.kuji-stick {
+  fill: color-mix(in srgb, var(--gold) 45%, var(--surface));
+  stroke: color-mix(in srgb, var(--gold) 70%, var(--ink));
+  stroke-width: 0.8;
+}
+.kuji-stick-tip {
+  fill: var(--vermilion);
+}
+
+/* Hover: a small rattle, like the omamori. Click: shaken up and down -- the
+   way a real box is shaken -- then the stick rises out of the hole. */
+.omikuji-draw.is-idle:hover .omikuji-model,
+.omikuji-draw.is-idle:focus-visible .omikuji-model,
+.omikuji-mini:hover:not(.is-shaking) .omikuji-model {
+  animation: om-rattle 0.45s ease-in-out;
+}
+.omikuji-draw.is-shake .omikuji-model,
+.omikuji-mini.is-shaking .omikuji-model {
+  animation: om-shake 0.9s ease-in-out;
+}
+.omikuji-draw.is-stick .omikuji-stick {
+  translate: 0 -34px;
+  transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.omikuji-mini.is-shaking .omikuji-stick {
+  animation: om-stick-out 0.75s ease-out forwards;
+}
+/* drawn: the stick stays standing in the box until the next tap */
+.omikuji-mini.is-drawn .omikuji-stick {
+  translate: 0 -30px;
+}
+@keyframes om-rattle {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  20% { translate: 0 -2px; rotate: -2deg; }
+  45% { translate: 0 1px; rotate: 1.5deg; }
+  70% { translate: 0 -1px; rotate: -1deg; }
+}
+@keyframes om-shake {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  12% { translate: 0 -16px; rotate: -3deg; }
+  26% { translate: 0 6px; rotate: 2deg; }
+  40% { translate: 0 -14px; rotate: -2deg; }
+  54% { translate: 0 5px; rotate: 2deg; }
+  68% { translate: 0 -10px; rotate: -1deg; }
+  84% { translate: 0 3px; rotate: 0.5deg; }
+}
+@keyframes om-stick-out {
+  0%, 60% { translate: 0 0; }
+  100% { translate: 0 -30px; }
+}
+
+/* the phone's corner box: shown only under 641px (see the phone block) */
+.omikuji-mini {
+  display: none;
+}
+
+/* the slip opens downward from its top edge, like paper unfolded */
+.omikuji-slip {
+  width: min(300px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--vermilion);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  transform-origin: 50% 0;
+  animation: omikuji-unfold 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes omikuji-unfold {
+  from {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+}
+.omikuji-slip-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.omikuji-no {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+.omikuji-fortune {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--vermilion);
+}
+.omikuji-fortune-en {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.omikuji-charm {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  text-align: center;
+}
+.omikuji-charm .thumb {
+  width: 132px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+.omikuji-charm-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.omikuji-charm-ja {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.omikuji-charm-place {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.omikuji-actions {
+  display: flex;
+  gap: 10px;
+}
+.omikuji-go,
+.omikuji-again {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.omikuji-go {
+  border: 0;
+  background: var(--vermilion);
+  color: var(--surface-2);
+}
+.omikuji-again {
+  border: 1.5px solid var(--line);
+  background: none;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .omikuji-model,
+  .omikuji-stick,
+  .omikuji-slip {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .discover.spin {
   animation: press 0.5s ease;
 }
@@ -2243,6 +2473,72 @@ footer {
   /* The hint restates the button sitting next to it. */
   .hint {
     display: none;
+  }
+
+  /* Discover is the little omikuji box in the map's corner on a phone (owner,
+     2026-12-02), so the pill under the band goes. */
+  .maptools .discover {
+    display: none;
+  }
+  /* in the map's bottom-right corner, over the sea (owner, 2026-12-02) */
+  .omikuji-mini {
+    display: block;
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    z-index: 2;
+    width: 46px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .omikuji-mini .omikuji-model {
+    width: 46px;
+  }
+  /* The slip that comes up out of the box after a draw: a narrow strip of
+     paper, written top to bottom, its fortune large and its number small. It
+     stays until the next tap. */
+  .omikuji-mini-slip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    /* In vertical writing a flex "row" runs top to bottom -- fortune above
+       number, each written downward. */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 5px;
+    translate: -50% 0;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--vermilion);
+    border-radius: 2px;
+    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--ink) 35%, transparent);
+    font-family: var(--font-display);
+    transform-origin: 50% 100%;
+    animation: omikuji-slip-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+  }
+  .omikuji-mini-slip b {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--vermilion);
+  }
+  .omikuji-mini-slip span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+  @keyframes omikuji-slip-up {
+    from {
+      opacity: 0;
+      transform: scaleY(0.2);
+    }
   }
 
   /* On a phone the drill-down panel is replaced by a band of charms laid over
