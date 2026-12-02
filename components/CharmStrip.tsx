@@ -23,10 +23,16 @@ import CharmThumb from "./CharmThumb";
  * Two stages, both inside the band, so the map never moves under you:
  *
  *   swipe            -- changes which charm is centred. Nothing else.
- *   tap the centre   -- opens a card: the Japanese name, a few lines of story,
- *                       a link to the full record.
- *   tap a neighbour  -- centres it. Opening takes a second tap, so a
- *                       mis-registered swipe cannot fling you into a charm.
+ *   tap the centre   -- flies the map to its prefecture.
+ *   tap a neighbour  -- centres it, so a mis-registered swipe cannot fling
+ *                       you anywhere.
+ *
+ * Once the map is at the centred charm's prefecture -- after that tap, after
+ * Discover, or swiping within the prefecture -- its card is simply there: the
+ * Japanese name, two lines of story, a button to the full record. It used to
+ * take a second tap to open, which only made you ask twice (owner,
+ * 2026-12-02). A charm with no prefecture has nowhere to fly, so its tap opens
+ * the card instead, and that card can be closed.
  *
  * The card is drawn under the map's buttons (`cardSlot`), not over the map
  * (owner, 2026-12-02): a full-screen overlay hid the map it sat beside, and
@@ -301,23 +307,31 @@ export default function CharmStrip({
     };
   }, [focusId, list, centreOn, sweep]);
 
-  // Escape closes the card, matching every other dismissable thing on the site.
-  // Opened under the buttons, the card can land below the screen's edge; bring
-  // it up just far enough to read.
+  // The card shows whenever the map is at the centred charm's own prefecture;
+  // `expanded` is only for a charm with no prefecture, opened by its tap.
+  const centreDesign = list.find((c) => c.id === centreId) ?? list[0];
+  const atItsPrefecture =
+    focusedCode != null && centreDesign?.prefectureCode === focusedCode;
+  const showCard = atItsPrefecture || expanded;
+
+  // Under the buttons, the card can land below the screen's edge; bring it up
+  // just far enough to read.
   useEffect(() => {
-    if (!expanded || !cardSlot) return;
+    if (!showCard || !cardSlot) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     cardSlot.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-  }, [expanded, cardSlot]);
+  }, [showCard, cardSlot]);
 
+  // Escape closes a card that can be closed, matching every other dismissable
+  // thing on the site.
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded || atItsPrefecture) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setExpanded(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded, setExpanded]);
+  }, [expanded, atItsPrefecture, setExpanded]);
 
   if (list.length === 0) return null;
   const centre = list.find((c) => c.id === centreId) ?? list[0];
@@ -353,7 +367,7 @@ export default function CharmStrip({
     design.prefectureCode != null &&
     focusedCode !== design.prefectureCode;
 
-  const card = expanded ? (
+  const card = showCard ? (
     <div
       className="strip-card"
       style={{ "--rc": charmColor(toCharmView(centre)) } as React.CSSProperties}
@@ -369,21 +383,23 @@ export default function CharmStrip({
         <Link href={`/charm/${centre.id}`} className="strip-more">
           Full record
         </Link>
-        <button
-          type="button"
-          className="strip-close"
-          onClick={() => setExpanded(false)}
-          aria-label="Close this charm"
-        >
-          <span aria-hidden="true">⌄</span>
-        </button>
+        {atItsPrefecture ? null : (
+          <button
+            type="button"
+            className="strip-close"
+            onClick={() => setExpanded(false)}
+            aria-label="Close this charm"
+          >
+            <span aria-hidden="true">⌄</span>
+          </button>
+        )}
       </div>
       {centre.story ? <p className="strip-card-story">{centre.story}</p> : null}
     </div>
   ) : null;
 
   return (
-    <div className={`strip${expanded ? " is-open" : ""}`}>
+    <div className={`strip${showCard ? " is-open" : ""}`}>
       {cardSlot ? (card ? createPortal(card, cardSlot) : null) : card}
       <div className="strip-label" aria-live="polite">
         <b>{centre.name}</b>
@@ -411,7 +427,9 @@ export default function CharmStrip({
                   ? `${design.name} — bring to centre`
                   : needsFocus(design)
                     ? `${design.name} — show its prefecture on the map`
-                    : `${design.name} — open this charm`
+                    : design.prefectureCode != null
+                      ? design.name
+                      : `${design.name} — open this charm`
               }
               onClick={() => {
                 if (!isCentre) {
@@ -419,14 +437,15 @@ export default function CharmStrip({
                   centreOn(design.id);
                   return;
                 }
-                // Two stages, so tapping a charm never skips the map. The first
-                // tap flies to its prefecture -- the step a desktop reader gets
-                // by clicking the prefecture before picking a card -- and only
-                // once the map is there does the next tap open the record.
+                // Tapping a charm never skips the map: it flies to its
+                // prefecture -- the step a desktop reader gets by clicking the
+                // prefecture before picking a card -- and arriving there is
+                // what shows its card. Already there, the card is showing.
                 if (needsFocus(design)) {
                   onFocusPrefecture?.(design);
                   return;
                 }
+                if (design.prefectureCode != null) return;
                 setExpanded(!expanded);
               }}
             >
