@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { DesignView } from "@/lib/charms";
 import { charmColor, locationLabel, toCharmView } from "@/lib/charms";
 import CharmThumb from "./CharmThumb";
@@ -48,10 +48,15 @@ function kanjiNumber(n: number): string {
  * than from behind the box.
  */
 export function OmikujiBox() {
+  // Its own id for the clip. The phone's box and the panel's are both on the
+  // page, and with a shared id every box used the first -- the phone's, hidden
+  // on a desktop, where a hidden clip clips nothing and the stick floated in
+  // front of the box.
+  const clipId = `omikuji-hole-${useId().replace(/:/g, "")}`;
   return (
     <svg className="omikuji-model" viewBox="0 0 100 150" aria-hidden="true">
       <defs>
-        <clipPath id="omikuji-above-hole">
+        <clipPath id={clipId}>
           <rect x="0" y="-80" width="100" height="111" />
         </clipPath>
       </defs>
@@ -65,7 +70,7 @@ export function OmikujiBox() {
       <text className="kuji-label-text" x="50" y="74">御</text>
       <text className="kuji-label-text" x="50" y="93">神</text>
       <text className="kuji-label-text" x="50" y="112">籤</text>
-      <g clipPath="url(#omikuji-above-hole)">
+      <g clipPath={`url(#${clipId})`}>
         <g className="omikuji-stick">
           <rect className="kuji-stick" x="47" y="31" width="6" height="70" rx="2.5" />
           <rect className="kuji-stick-tip" x="47" y="31" width="6" height="9" rx="2.5" />
