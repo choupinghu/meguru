@@ -1905,6 +1905,32 @@ button.card-link {
   font-style: italic;
 }
 
+/* Where "Back to the map" lands (#map on .mapcard): 12px clear of the top,
+   matching where Discover leaves the card on a phone. */
+.mapcard {
+  scroll-margin-top: 12px;
+}
+
+/* "Back to the map", closing the availability section: the Full record
+   pill's look, in the charm's region colour, centred. */
+.charm-back-map {
+  display: table;
+  margin: 28px auto 0;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rc);
+  background: color-mix(in srgb, var(--rc) 22%, var(--surface));
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.18s, transform 0.18s;
+}
+.charm-back-map:hover {
+  background: color-mix(in srgb, var(--rc) 34%, var(--surface));
+  transform: translateY(-1px);
+}
+
 /* "More like this" -- reuses .section/.sec-head from the Browse heading for
    a consistent section rhythm; only the grid below is new. */
 .related-grid {
@@ -1941,10 +1967,6 @@ footer {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: space-between;
-}
-footer .mark {
-  font-family: var(--font-display);
-  color: var(--vermilion);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2249,6 +2271,11 @@ footer .mark {
        trying to scroll past the map to the footer. */
     scroll-snap-align: start;
     scroll-margin-top: 10px;
+    /* At least a screen tall below its top, so the page can always bring the
+       map card's top to the top of the screen -- Discover and "Back to the
+       map" both put it there, and with only a short footer under the map the
+       page otherwise ran out of scroll first. */
+    min-height: calc(100svh - 10px);
   }
   .explore-grid {
     display: flex;

@@ -669,7 +669,9 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
   return (
     <section className="explore">
       <div className="explore-grid">
-        <div className="mapcard">
+        {/* #map: where a charm page's "Back to the map" lands -- the card's top
+            at the top of the screen, as Discover leaves it on a phone. */}
+        <div className="mapcard" id="map">
           {/* The map's heading, in place of the region chips (owner, 2026-11-10:
               phones first, then every width). The chips were a filter that also
               announced how many charms each region holds, and the site is not

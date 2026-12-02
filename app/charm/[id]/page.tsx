@@ -173,6 +173,18 @@ export default async function CharmPage({
                 </div>
               );
             })}
+            {/* Back to the map (owner, 2026-12-02): after availability, the
+                end of this charm's own page and before "More like this" sends
+                you on to others. To the whole map, not this charm's prefecture
+                -- landing wide invites looking at more. Only owned charms come
+                from the map, so only they get it. */}
+            <Link
+              href="/#map"
+              className="charm-back-map"
+              style={{ "--rc": color } as CSSProperties}
+            >
+              Back to the map
+            </Link>
           </section>
         ) : null}
 
