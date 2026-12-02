@@ -815,30 +815,42 @@ body {
   background: none;
   color: var(--ink);
 }
-/* Draw again: the slip folds up where it is -- top to bottom, then side to
-   side into a small square -- and fades, and the box comes back to shake. */
+/* Draw again: the slip is folded in half again and again where it is -- top
+   to bottom, side to side, top to bottom, side to side -- each fold a quick
+   snap, until it is gone, and the box comes back to shake. */
 .omikuji-slip.is-folding {
   pointer-events: none;
   transform-origin: 50% 50%;
-  animation: omikuji-fold 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: omikuji-fold 0.5s forwards;
 }
 .omikuji-slip.is-folding > * {
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.08s;
 }
 @keyframes omikuji-fold {
   0% {
     transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  20% {
+    transform: scale(1, 0.5);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
   }
   40% {
-    transform: scaleY(0.34);
+    transform: scale(0.5, 0.5);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
   }
-  75% {
-    transform: scaleY(0.34) scaleX(0.3);
+  60% {
+    transform: scale(0.5, 0.25);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  80% {
+    transform: scale(0.25, 0.25);
     opacity: 1;
+    animation-timing-function: ease-in;
   }
   100% {
-    transform: scaleY(0.2) scaleX(0.18);
+    transform: scale(0.12, 0.12);
     opacity: 0;
   }
 }

@@ -138,7 +138,7 @@ export default function Omikuji({
   };
   useEffect(() => {
     if (phase !== "fold") return;
-    const t = window.setTimeout(onAgain, 750);
+    const t = window.setTimeout(onAgain, 500);
     return () => window.clearTimeout(t);
   }, [phase, onAgain]);
 
