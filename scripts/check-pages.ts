@@ -224,7 +224,16 @@ async function checkHome() {
   expect('/ class="tag grail" 0 occurrences', countClass(html, "tag grail"), 0);
   expect('/ "Rare & grail" 0 occurrences', countOccurrences(html, "Rare & grail"), 0);
 
-  expect('/ "Discover a charm" occurrences', countOccurrences(html, "Discover a charm"), 1);
+  // Two Discover controls by design (2026-12-02): the pill under the map, shown
+  // on wider screens, and the phone's omikuji box in the map's corner, which
+  // carries the words as its accessible label. Counted by name so a stray
+  // third is still caught.
+  expect('/ "Discover a charm" occurrences', countOccurrences(html, "Discover a charm"), 2);
+  expect(
+    '/ omikuji box labelled "Discover a charm"',
+    countOccurrences(html, 'class="omikuji-mini"'),
+    1
+  );
   expect(
     '/ "Discover a prefecture" occurrences',
     countOccurrences(html, "Discover a prefecture"),
