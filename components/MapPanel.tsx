@@ -61,7 +61,6 @@ export default function MapPanel({
           design={view.design}
           fortune={view.fortune}
           shaken={view.draw > 1}
-          tied={view.draw - 1}
           onGo={() => onOmikujiGo(view.design)}
           onAgain={onOmikujiAgain}
         />

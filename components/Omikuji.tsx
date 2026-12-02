@@ -12,9 +12,8 @@ import CharmThumb from "./CharmThumb";
  * there, hovering rattles it, and a click shakes it -- up and down, the way
  * one is really shaken -- until a stick comes out of the hole in its top. Then
  * a paper slip opens with a fortune and the charm that was drawn. "Wander
- * there" flies the map to the charm. "Draw again" folds the slip into a strip
- * and ties it to a rope across the top of the panel, as you would at a shrine,
- * then shakes for another; the knots stay on the rope while you keep drawing.
+ * there" flies the map to the charm. "Draw again" folds the slip up and shakes
+ * the box for another.
  *
  * On a phone the same box sits small in the map's corner (see MapExplorer): a
  * tap shakes it, the stick comes out and stays, and the map goes straight to
@@ -93,7 +92,6 @@ export default function Omikuji({
   design,
   fortune,
   shaken = false,
-  tied = 0,
   onGo,
   onAgain,
 }: {
@@ -101,8 +99,6 @@ export default function Omikuji({
   fortune: number;
   /** Already asked for (Draw again): start shaking rather than wait. */
   shaken?: boolean;
-  /** Slips already folded and tied to the rope this time round. */
-  tied?: number;
   onGo: () => void;
   onAgain: () => void;
 }) {
@@ -131,8 +127,8 @@ export default function Omikuji({
   const f = FORTUNES[fortune] ?? FORTUNES[0];
   const number = stickNumber(design);
 
-  // Draw again: fold the slip and tie it on, then draw. Reduced motion skips
-  // the folding and draws at once.
+  // Draw again: fold the slip up, then draw. Reduced motion skips the folding
+  // and draws at once.
   const again = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onAgain();
@@ -142,33 +138,13 @@ export default function Omikuji({
   };
   useEffect(() => {
     if (phase !== "fold") return;
-    const t = window.setTimeout(onAgain, 1150);
+    const t = window.setTimeout(onAgain, 750);
     return () => window.clearTimeout(t);
   }, [phase, onAgain]);
-
-  // The rope across the top of the panel, with a knot for every slip tied on;
-  // the one being folded now joins it as it arrives.
-  const knots = tied + (phase === "fold" ? 1 : 0);
-  const rope =
-    knots > 0 ? (
-      <div className="omikuji-rope" aria-hidden="true">
-        {Array.from({ length: knots }, (_, i) => (
-          <svg
-            key={i}
-            className={`omikuji-knot${phase === "fold" && i === knots - 1 ? " is-new" : ""}`}
-            viewBox="0 0 14 34"
-          >
-            <path className="kuji-knot-paper" d="M4 6H10V30L7 33L4 30Z" />
-            <path className="kuji-knot-tie" d="M2.5 4.5Q7 9 11.5 4.5M3 9H11" />
-          </svg>
-        ))}
-      </div>
-    ) : null;
 
   if (phase !== "slip" && phase !== "fold") {
     return (
       <div className="omikuji">
-        {rope}
         <button
           type="button"
           className={`omikuji-draw is-${phase}`}
@@ -186,7 +162,6 @@ export default function Omikuji({
 
   return (
     <div className="omikuji">
-      {rope}
       <div
         className={`omikuji-slip${phase === "fold" ? " is-folding" : ""}`}
         style={{ "--rc": charmColor(toCharmView(design)) } as React.CSSProperties}
