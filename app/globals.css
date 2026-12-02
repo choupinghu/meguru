@@ -2497,49 +2497,6 @@ footer {
   .omikuji-mini .omikuji-model {
     width: 46px;
   }
-  /* The slip that comes up out of the box after a draw: a narrow strip of
-     paper, written top to bottom, its fortune large and its number small. It
-     stays until the next tap. */
-  .omikuji-mini-slip {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 8px);
-    /* In vertical writing a flex "row" runs top to bottom -- fortune above
-       number, each written downward. */
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 5px;
-    translate: -50% 0;
-    writing-mode: vertical-rl;
-    white-space: nowrap;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--vermilion);
-    border-radius: 2px;
-    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--ink) 35%, transparent);
-    font-family: var(--font-display);
-    transform-origin: 50% 100%;
-    animation: omikuji-slip-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2);
-  }
-  .omikuji-mini-slip b {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    color: var(--vermilion);
-  }
-  .omikuji-mini-slip span {
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    color: var(--ink-soft);
-  }
-  @keyframes omikuji-slip-up {
-    from {
-      opacity: 0;
-      transform: scaleY(0.2);
-    }
-  }
 
   /* On a phone the drill-down panel is replaced by a band of charms laid over
      the map's own bottom edge (`.strip` below). The panel is a desktop idea: it

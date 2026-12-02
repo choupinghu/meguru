@@ -6,7 +6,7 @@ import type { DesignView } from "@/lib/charms";
 import { hasPhoto } from "@/lib/charms";
 import CharmRail from "./CharmRail";
 import CharmStrip from "./CharmStrip";
-import { FORTUNES, OmikujiBox, stickNumber } from "./Omikuji";
+import { FORTUNES, OmikujiBox } from "./Omikuji";
 import { REGIONS, REGION_LIST, regionForCode, type RegionKey } from "@/lib/regions";
 import { PREFECTURES } from "@/lib/prefectures";
 import { PREFECTURE_BOUNDS, REGION_BOUNDS, type Bounds } from "@/lib/map-bounds";
@@ -640,28 +640,20 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     }));
   }, [pickCharm]);
 
-  // The phone's Discover: a little omikuji box in the corner of the screen
-  // (owner, 2026-12-02). No slip to read -- it shakes, a stick pops up, and the
-  // map goes straight to the charm with its card open.
+  // The phone's Discover: a little omikuji box in the map's corner (owner,
+  // 2026-12-02). It shakes, a stick comes up, and the map goes straight to the
+  // charm with its card open. No paper slip on a phone -- over the map it
+  // pulled the eye away from it; the desktop's slip has the panel to itself.
   const miniRef = useRef<HTMLButtonElement>(null);
   const miniTimeout = useRef<number | null>(null);
-  // The little slip that comes up out of the phone's box after a draw: its
-  // number and its fortune, as on the real thing (owner, 2026-12-02).
-  const [miniSlip, setMiniSlip] = useState<{ number: string; fortune: number } | null>(null);
   const handleMiniDiscover = useCallback(() => {
     const design = pickCharm();
     if (!design) return;
     if (miniTimeout.current != null) window.clearTimeout(miniTimeout.current);
-    const slip = {
-      number: stickNumber(design),
-      fortune: Math.floor(Math.random() * FORTUNES.length),
-    };
     if (prefersReducedMotion()) {
-      setMiniSlip(slip);
       goToCharm(design);
       return;
     }
-    setMiniSlip(null);
     // The stick stays out after a draw, like a real one left standing in the
     // box, until the next tap pulls it back in and shakes again.
     const btn = miniRef.current;
@@ -671,7 +663,6 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
     miniTimeout.current = window.setTimeout(() => {
       miniTimeout.current = null;
       btn?.classList.replace("is-shaking", "is-drawn");
-      setMiniSlip(slip);
       goToCharm(design);
     }, 750);
   }, [pickCharm, goToCharm]);
@@ -829,12 +820,6 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
                 aria-label="Discover a charm"
               >
                 <OmikujiBox />
-                {miniSlip ? (
-                  <span className="omikuji-mini-slip" key={`${miniSlip.number}${miniSlip.fortune}`}>
-                    <b>{FORTUNES[miniSlip.fortune].ja}</b>
-                    <span>第{miniSlip.number}番</span>
-                  </span>
-                ) : null}
               </button>
             </div>
             {/* Phone-only, see `.strip` in globals.css. It lives inside the

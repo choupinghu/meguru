@@ -14,10 +14,10 @@ import CharmThumb from "./CharmThumb";
  * a paper slip opens with a fortune and the charm that was drawn. "Go there"
  * flies the map to the charm; "Draw again" shakes for another.
  *
- * On a phone the same box sits small in the corner of the screen (see
- * MapExplorer): a tap shakes it, the stick comes out, and the map goes straight
- * to the charm. There is no room on a phone for the slip, and an overlay was
- * too much in the way.
+ * On a phone the same box sits small in the map's corner (see MapExplorer): a
+ * tap shakes it, the stick comes out and stays, and the map goes straight to
+ * the charm. No slip there -- over the map, paper pulled the eye away from it,
+ * and an overlay was too much in the way.
  *
  * The fortunes are only the kind ones -- this is a gift shop of a site, not a
  * shrine that will tell you your week is cursed. They are a game, not a claim
@@ -34,7 +34,7 @@ export const FORTUNES = [
 
 const DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
 /** 1-99 in kanji numerals, for the slip: 17 is 十七, 40 is 四十. */
-export function kanjiNumber(n: number): string {
+function kanjiNumber(n: number): string {
   const tens = Math.floor(n / 10);
   const ones = n % 10;
   return `${tens > 1 ? DIGITS[tens] : ""}${tens > 0 ? "十" : ""}${DIGITS[ones]}`;
@@ -76,7 +76,7 @@ export function OmikujiBox() {
 }
 
 /** The number on a charm's stick: the same charm always draws the same one. */
-export function stickNumber(design: DesignView): string {
+function stickNumber(design: DesignView): string {
   return kanjiNumber((design.id % 99) + 1);
 }
 
