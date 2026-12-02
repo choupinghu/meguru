@@ -2323,16 +2323,42 @@ footer .mark {
     border: 1px solid var(--line-soft);
     border-radius: 14px;
   }
+  /* One row: the Japanese name, the Full record button, the close control. */
+  .strip-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .strip-card-head .cja {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--ink);
+  }
+  /* The desktop charm panel's Full record pill, a size down. */
+  .strip-more {
+    flex: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--rc);
+    background: color-mix(in srgb, var(--rc) 22%, var(--surface));
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
   .strip-close {
-    position: absolute;
-    top: -4px;
-    right: 6px;
-    z-index: 1;
-    width: 30px;
-    height: 24px;
+    flex: none;
+    width: 28px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin-right: -6px;
     font: inherit;
     font-size: 17px;
     line-height: 1;
@@ -2341,32 +2367,16 @@ footer .mark {
     border: 0;
     cursor: pointer;
   }
-  .strip-card-body {
-    min-width: 0;
-    padding-right: 26px;
-  }
-  .strip-card-body .cja {
-    font-family: var(--font-display);
-    font-size: 13px;
-    color: var(--ink);
-    margin: 0;
-  }
+  /* Two lines on a phone, so the card stays a glance; the rest is one tap away
+     on the full record. */
   .strip-card-story {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     font-size: 12.5px;
     line-height: 1.5;
     color: var(--ink-soft);
-    margin: 3px 0 0;
-  }
-  .strip-more {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--vermilion);
-    text-decoration: none;
+    margin: 6px 0 0;
   }
 }

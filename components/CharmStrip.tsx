@@ -354,27 +354,31 @@ export default function CharmStrip({
     focusedCode !== design.prefectureCode;
 
   const card = expanded ? (
-    <div className="strip-card">
-      <button
-        type="button"
-        className="strip-close"
-        onClick={() => setExpanded(false)}
-        aria-label="Close this charm"
-      >
-        <span aria-hidden="true">⌄</span>
-      </button>
+    <div
+      className="strip-card"
+      style={{ "--rc": charmColor(toCharmView(centre)) } as React.CSSProperties}
+    >
       {/* Only what is not already on screen. The cut-out is the centred
-          carousel card, and the name and place are in the label above
-          it -- repeating either would make the popup twice the size to
-          say the same thing. The Japanese name is the one identity line
-          the map view shows nowhere else, so it stays. */}
-      <div className="strip-card-body">
-        {centre.nameJa ? <div className="cja">{centre.nameJa}</div> : null}
-        {centre.story ? <p className="strip-card-story">{centre.story}</p> : null}
+          carousel card, and the name and place are in the label above it --
+          repeating either would make the card twice the size to say the same
+          thing. The Japanese name is the one identity line the map view shows
+          nowhere else, so it leads, with the way to the full record beside it
+          as a button rather than a trailing arrow (owner, 2026-12-02). */}
+      <div className="strip-card-head">
+        <span className="cja">{centre.nameJa ?? centre.name}</span>
         <Link href={`/charm/${centre.id}`} className="strip-more">
-          Full record →
+          Full record
         </Link>
+        <button
+          type="button"
+          className="strip-close"
+          onClick={() => setExpanded(false)}
+          aria-label="Close this charm"
+        >
+          <span aria-hidden="true">⌄</span>
+        </button>
       </div>
+      {centre.story ? <p className="strip-card-story">{centre.story}</p> : null}
     </div>
   ) : null;
 
