@@ -678,7 +678,7 @@ body {
   animation: om-shake 0.9s ease-in-out;
 }
 .omikuji-draw.is-stick .omikuji-stick {
-  translate: 0 -34px;
+  translate: 0 -52px;
   transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
 .omikuji-mini.is-shaking .omikuji-stick {
@@ -686,7 +686,7 @@ body {
 }
 /* drawn: the stick stays standing in the box until the next tap */
 .omikuji-mini.is-drawn .omikuji-stick {
-  translate: 0 -30px;
+  translate: 0 -46px;
 }
 @keyframes om-rattle {
   0%, 100% { translate: 0 0; rotate: 0deg; }
@@ -705,7 +705,7 @@ body {
 }
 @keyframes om-stick-out {
   0%, 60% { translate: 0 0; }
-  100% { translate: 0 -30px; }
+  100% { translate: 0 -46px; }
 }
 
 /* the phone's corner box: shown only under 641px (see the phone block) */

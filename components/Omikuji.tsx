@@ -72,7 +72,7 @@ export function OmikujiBox() {
       <text className="kuji-label-text" x="50" y="112">籤</text>
       <g clipPath={`url(#${clipId})`}>
         <g className="omikuji-stick">
-          <rect className="kuji-stick" x="47" y="31" width="6" height="70" rx="2.5" />
+          <rect className="kuji-stick" x="47" y="31" width="6" height="96" rx="2.5" />
           <rect className="kuji-stick-tip" x="47" y="31" width="6" height="9" rx="2.5" />
         </g>
       </g>
