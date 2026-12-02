@@ -210,6 +210,8 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
   // change would re-centre on the new middle charm and slide the one just
   // tapped out from under the reader's finger.
   const [bandFocusId, setBandFocusId] = useState<number | null>(null);
+  // Where the band's opened charm is drawn: under the buttons, not over the map.
+  const [stripCardSlot, setStripCardSlot] = useState<HTMLDivElement | null>(null);
   // Bumped every time the visitor moves the map themselves. The phone band
   // rotates its charms on each entry and needs to know an entry happened:
   // keying off the charms array's identity re-rotated on unrelated re-renders,
@@ -744,6 +746,7 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
               shuffle={!isDrilled}
               focusedCode={state.level === "prefecture" ? state.code : null}
               onFocusPrefecture={focusCharmPrefecture}
+              cardSlot={stripCardSlot}
             />
           </div>
           <div className="maptools">
@@ -791,6 +794,9 @@ export default function MapExplorer({ charms }: { charms: DesignView[] }) {
               Discover a charm
             </button>
           </div>
+          {/* Phone only: an opened charm from the band lands here, under the
+              buttons, rather than over the map (owner, 2026-12-02). */}
+          <div className="strip-card-slot" ref={setStripCardSlot} />
         </div>
 
         {/* Wide screens only. Same charms as the phone band and the same

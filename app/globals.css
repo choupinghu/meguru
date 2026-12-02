@@ -518,6 +518,11 @@ body {
   position: relative;
   z-index: 2;
 }
+/* Where the phone band's opened charm is drawn (see CharmStrip's cardSlot).
+   Empty everywhere else, and then takes no room at all. */
+.strip-card-slot:empty {
+  display: none;
+}
 .maptools-nav {
   display: flex;
   align-items: center;
@@ -2290,28 +2295,33 @@ footer .mark {
     /* Full-bleed across the card so the carousel spans the map's full width
        rather than being inset by the card's 16px padding. */
     margin: 0 -16px;
-    padding: 8px 0 0;
+    padding: 2px 0 0;
     background: none;
   }
+  /* Map, name, carousel and buttons sit close together (owner, 2026-12-02), so
+     the map and an opened charm under the buttons fit one phone screen. The
+     track keeps 9px above and below for the centred card's 1.26 scale, which
+     reaches ~8px past its 60px box. */
+  .strip-label {
+    margin-bottom: 0;
+  }
+  .strip-track {
+    padding: 9px 0;
+  }
+  .maptools {
+    margin-top: 0;
+  }
 
-  /* Tapping the centred charm grows the band into this. Grows upward into the map -- the one thing allowed to cover
-     it. Absolute, so opening a charm moves nothing: the map, the carousel and
-     the buttons all stay exactly where they were. */
+  /* Tapping the centred charm opens this, under the buttons (it is drawn into
+     .strip-card-slot) -- the map stays whole above it (owner, 2026-12-02). It
+     used to grow up out of the band over the map's lower half. */
   .strip-card {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 100%;
-    margin-bottom: 6px;
+    position: relative;
+    margin-top: 10px;
     padding: 10px 14px;
-    /* The only backed surface here. The name and the cards read fine straight
-       over the map, but three lines of story do not. */
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: var(--surface-2);
     border: 1px solid var(--line-soft);
     border-radius: 14px;
-    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.28);
   }
   .strip-close {
     position: absolute;

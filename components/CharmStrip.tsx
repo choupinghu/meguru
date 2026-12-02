@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { DesignView } from "@/lib/charms";
 import { charmColor, locationLabel, toCharmView } from "@/lib/charms";
@@ -22,15 +23,15 @@ import CharmThumb from "./CharmThumb";
  * Two stages, both inside the band, so the map never moves under you:
  *
  *   swipe            -- changes which charm is centred. Nothing else.
- *   tap the centre   -- the band grows upward into a card: cutout, place, two
- *                       lines of story, a link to the full record.
+ *   tap the centre   -- opens a card: the Japanese name, a few lines of story,
+ *                       a link to the full record.
  *   tap a neighbour  -- centres it. Opening takes a second tap, so a
  *                       mis-registered swipe cannot fling you into a charm.
  *
- * Expanding upward from the bottom edge is deliberate: an earlier attempt put
- * this in a full-screen overlay, which covered the map it was meant to sit
- * beside. Here the top of the map -- including the prefecture still lit from
- * the drill-down -- stays visible above the card.
+ * The card is drawn under the map's buttons (`cardSlot`), not over the map
+ * (owner, 2026-12-02): a full-screen overlay hid the map it sat beside, and
+ * the later popup growing up from the band still covered its lower half --
+ * the very prefecture the first tap had just flown to.
  *
  * The centre item is the selected one. CSS can snap the track but cannot tell
  * which item is centred, so an IntersectionObserver watches a narrow band down
@@ -48,6 +49,7 @@ export default function CharmStrip({
   shuffle = false,
   focusedCode = null,
   onFocusPrefecture,
+  cardSlot = null,
 }: {
   charms: DesignView[];
   /** A charm chosen elsewhere (Discover, or a card in the panel) -- scrolled to
@@ -71,6 +73,9 @@ export default function CharmStrip({
   focusedCode?: number | null;
   /** Fly the map to this charm's prefecture, opening nothing. */
   onFocusPrefecture?: (design: DesignView) => void;
+  /** Where to draw the opened charm's card -- an element under the map's
+   * buttons. Without one it is drawn in place. */
+  cardSlot?: HTMLElement | null;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [centreId, setCentreId] = useState<number | null>(
@@ -297,6 +302,14 @@ export default function CharmStrip({
   }, [focusId, list, centreOn, sweep]);
 
   // Escape closes the card, matching every other dismissable thing on the site.
+  // Opened under the buttons, the card can land below the screen's edge; bring
+  // it up just far enough to read.
+  useEffect(() => {
+    if (!expanded || !cardSlot) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardSlot.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [expanded, cardSlot]);
+
   useEffect(() => {
     if (!expanded) return;
     const onKey = (e: KeyboardEvent) => {
@@ -340,36 +353,34 @@ export default function CharmStrip({
     design.prefectureCode != null &&
     focusedCode !== design.prefectureCode;
 
+  const card = expanded ? (
+    <div className="strip-card">
+      <button
+        type="button"
+        className="strip-close"
+        onClick={() => setExpanded(false)}
+        aria-label="Close this charm"
+      >
+        <span aria-hidden="true">⌄</span>
+      </button>
+      {/* Only what is not already on screen. The cut-out is the centred
+          carousel card, and the name and place are in the label above
+          it -- repeating either would make the popup twice the size to
+          say the same thing. The Japanese name is the one identity line
+          the map view shows nowhere else, so it stays. */}
+      <div className="strip-card-body">
+        {centre.nameJa ? <div className="cja">{centre.nameJa}</div> : null}
+        {centre.story ? <p className="strip-card-story">{centre.story}</p> : null}
+        <Link href={`/charm/${centre.id}`} className="strip-more">
+          Full record →
+        </Link>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div className={`strip${expanded ? " is-open" : ""}`}>
-      {/* The card floats above the band, over the map. The name stays rendered
-          underneath it either way and is only hidden from view -- removing it
-          would shorten the band and shift the carousel down the moment a charm
-          was opened. */}
-      {expanded ? (
-        <div className="strip-card">
-          <button
-            type="button"
-            className="strip-close"
-            onClick={() => setExpanded(false)}
-            aria-label="Close this charm"
-          >
-            <span aria-hidden="true">⌄</span>
-          </button>
-          {/* Only what is not already on screen. The cut-out is the centred
-              carousel card, and the name and place are in the label right
-              below -- repeating either would make the popup twice the size to
-              say the same thing. The Japanese name is the one identity line
-              the map view shows nowhere else, so it stays. */}
-          <div className="strip-card-body">
-            {centre.nameJa ? <div className="cja">{centre.nameJa}</div> : null}
-            {centre.story ? <p className="strip-card-story">{centre.story}</p> : null}
-            <Link href={`/charm/${centre.id}`} className="strip-more">
-              Full record →
-            </Link>
-          </div>
-        </div>
-      ) : null}
+      {cardSlot ? (card ? createPortal(card, cardSlot) : null) : card}
       <div className="strip-label" aria-live="polite">
         <b>{centre.name}</b>
         {place ? <span>{place}</span> : null}
